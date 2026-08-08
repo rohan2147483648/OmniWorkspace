@@ -1,0 +1,58 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                 String          @id @default(uuid())
+  email              String          @unique
+  name               String?
+  googleAccessToken  String?
+  googleRefreshToken String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  tasks              Task[]
+  emails             Email[]
+  logs               AutomationLog[]
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      String   @default("pending") // pending, in_progress, completed
+  dueDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Email {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId   String   @unique
+  threadId    String
+  subject     String
+  sender      String
+  body        String
+  status      String   @default("unread") // unread, processed, replied, ignored
+  replyDraft  String?
+  createdAt   DateTime @default(now())
+}
+
+model AutomationLog {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventType   String   // email_received, task_created, reply_generated, event_scheduled
+  description String
+  status      String   // success, failed
+  details     Json?
+  createdAt   DateTime @default(now())
+}

@@ -1,0 +1,1 @@
+Do not leave long-running dev servers (e.g., npm run dev) running in background subtasks. Run build/test commands as single-execution scripts and exit immediately.
